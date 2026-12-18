@@ -5,43 +5,58 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import com.example.shakechef.data.FavoritesManager
+import com.example.shakechef.data.Meal
+import com.example.shakechef.ui.screens.FavoritesScreen
+import com.example.shakechef.ui.screens.MealDetailsScreen
 import com.example.shakechef.ui.theme.ShakeChefTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val favoritesManager = FavoritesManager(this)
+
         setContent {
             ShakeChefTheme {
+
+                var selectedMeal by remember {
+                    mutableStateOf<Meal?>(null)
+                }
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                    ) {
+                        if (selectedMeal == null) {
+                            FavoritesScreen(
+                                favoritesManager = favoritesManager,
+                                onMealClick = { meal ->
+                                    selectedMeal = meal
+                                }
+                            )
+                        } else {
+                            MealDetailsScreen(
+                                meal = selectedMeal!!,
+                                favoritesManager = favoritesManager,
+                                onBackClick = {
+                                    selectedMeal = null
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    ShakeChefTheme {
-        Greeting("Android")
     }
 }
